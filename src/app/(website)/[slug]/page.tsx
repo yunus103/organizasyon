@@ -9,6 +9,7 @@ import { sanityFetch } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
 import { postBySlugQuery, postSlugsQuery, postsQuery, relatedPostsQuery } from "@/sanity/lib/queries";
 import { Post } from "@/types";
+import { tagSlug } from "@/lib/tags";
 import { Container } from "@/components/ui/Container";
 import { PageHero } from "@/components/layout/PageHero";
 import { PostCard } from "@/components/blog/PostCard";
@@ -363,13 +364,14 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
             <div className="mt-12 pt-8 border-t border-gray-100">
               <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">Etiketler</h3>
               <div className="flex flex-wrap gap-2">
-                {post.tags.map((tag) => (
-                  <span
+                {post.tags.filter((tag) => tagSlug(tag)).map((tag) => (
+                  <Link
                     key={tag}
-                    className="inline-flex items-center px-3 py-1 rounded-full bg-gray-50 text-gray-500 text-sm border border-gray-100"
+                    href={`/etiket/${tagSlug(tag)}`}
+                    className="inline-flex items-center px-3 py-1 rounded-full bg-gray-50 text-gray-500 text-sm border border-gray-100 hover:text-secondary hover:border-secondary transition-colors"
                   >
                     #{tag}
-                  </span>
+                  </Link>
                 ))}
               </div>
             </div>

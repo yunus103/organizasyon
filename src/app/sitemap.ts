@@ -2,6 +2,7 @@ import { MetadataRoute } from "next";
 import { sanityFetch } from "@/sanity/lib/client";
 import { projectsQuery, servicesQuery, postsQuery } from "@/sanity/lib/queries";
 import { Project, Service, Post } from "@/types";
+import { groupPostsByTag, MIN_POSTS_TO_INDEX_TAG } from "@/lib/tags";
 
 const baseUrl =
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.nilayorganizasyon.com";
@@ -34,6 +35,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
+
+  // Only indexable tag pages belong in the sitemap (see MIN_POSTS_TO_INDEX_TAG)
+  const tagUrls = [...groupPostsByTag(posts).values()]
+    .filter((g) => g.posts.length >= MIN_POSTS_TO_INDEX_TAG)
+    .map((g) => ({
+      url: `${baseUrl}/etiket/${g.slug}`,
+      lastModified: new Date(
+        Math.max(...g.posts.map((p) => new Date(p.publishedAt || Date.now()).getTime()))
+      ),
+      changeFrequency: "weekly" as const,
+      priority: 0.5,
+    }));
 
   const staticUrls = [
     {
@@ -74,5 +87,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  return [...staticUrls, ...serviceUrls, ...projectUrls, ...postUrls];
+  return [...staticUrls, ...serviceUrls, ...projectUrls, ...postUrls, ...tagUrls];
 }
